@@ -66,7 +66,6 @@ export async function POST(req: NextRequest) {
       ["Dates", [field("from"), field("to")].filter(Boolean).join(" – ")],
       ["First tattoo", field("first_tattoo")],
       ["Size", field("size")],
-      ["News by email", field("news")],
       ["Site language", field("language", 20)],
     ]
       .filter(([, v]) => v)
