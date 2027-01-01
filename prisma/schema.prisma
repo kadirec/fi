@@ -60,3 +60,10 @@ model Booking {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
+
+// Content of the public site, edited in its own panel. See src/site/cards.ts.
+model SiteCard {
+  id        String   @id
+  data      Json
+  updatedAt DateTime @default(now()) @updatedAt
+}

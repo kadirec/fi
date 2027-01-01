@@ -18,6 +18,9 @@ type Booking = {
   createdAt: string;
 };
 
+/** Links to photos sent with the form (see saveBookingPhoto). The group keeps them when the text is split. */
+const PHOTO = /(https:\/\/[\w.-]+\.public\.blob\.vercel-storage\.com\/bookings\/[\w.-]+)/;
+
 const STATUSES = ["new", "contacted", "scheduled", "done", "archived"] as const;
 
 function statusClasses(status: string) {
@@ -189,8 +192,17 @@ export function BookingPanel() {
                 </div>
               </div>
 
-              <p className="mt-3 text-bone/80 text-sm leading-relaxed whitespace-pre-line">
-                {b.idea}
+              <p className="mt-3 text-bone/80 text-sm leading-relaxed whitespace-pre-line [overflow-wrap:anywhere]">
+                {b.idea.split(PHOTO).map((part, i) =>
+                  i % 2 ? (
+                    <a key={i} href={part} target="_blank" rel="noopener noreferrer" className="inline-block mr-2 mt-2">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={part} alt="Sent photo, opens in full size" className="h-32 w-auto" loading="lazy" />
+                    </a>
+                  ) : (
+                    part
+                  )
+                )}
               </p>
             </li>
           ))}

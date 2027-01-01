@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LogOut, LayoutDashboard, Images, Sparkles, CalendarCheck, ShoppingBag, Inbox } from "lucide-react";
+import { LogOut, LayoutDashboard, CalendarCheck, Inbox, PenLine } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 const TOKEN_KEY = "fi.admin.token";
@@ -23,11 +23,8 @@ export function useAdmin() {
 
 const NAV = [
   { href: "/admin", label: "overview", Icon: LayoutDashboard, end: true },
-  { href: "/admin/works", label: "works", Icon: Images },
-  { href: "/admin/design", label: "design", Icon: Sparkles },
   { href: "/admin/reservations", label: "reserv.", Icon: Inbox },
   { href: "/admin/booking", label: "booking", Icon: CalendarCheck },
-  { href: "/admin/shop", label: "shop", Icon: ShoppingBag },
 ];
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
@@ -74,7 +71,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </div>
           <h1 className="font-display text-4xl tracking-tight">Unlock the studio.</h1>
           <p className="mt-3 text-bone/60 text-sm">
-            Manage works, designs, bookings and shop from one place.
+            Edit the site and answer requests from one place.
           </p>
           <form onSubmit={login} className="mt-8 flex flex-col gap-4">
             <input
@@ -94,12 +91,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             >
               enter
             </button>
-            <Link
+            <a
               href="/"
               className="text-center text-[11px] uppercase tracking-widest2 text-bone/40 hover:text-bone"
             >
               ← back to site
-            </Link>
+            </a>
           </form>
         </div>
       </div>
@@ -144,6 +141,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                   </Link>
                 );
               })}
+              <a
+                href="/#edit"
+                className="inline-flex items-center gap-2 px-3 py-2 text-[12px] uppercase tracking-widest2 border border-transparent text-bone/60 hover:text-bone"
+              >
+                <PenLine size={14} /> edit site
+              </a>
             </nav>
 
             <button
@@ -159,7 +162,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
         {/* mobile bottom nav */}
         <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-ink/95 backdrop-blur-md border-t border-ink-line">
-          <div className="grid grid-cols-6">
+          <div className="grid grid-cols-4">
             {NAV.map(({ href, label, Icon, end }) => {
               const isActive = end ? pathname === href : pathname?.startsWith(href);
               return (
@@ -176,6 +179,13 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                 </Link>
               );
             })}
+            <a
+              href="/#edit"
+              className="flex flex-col items-center justify-center gap-1 py-2.5 text-[9px] uppercase tracking-widest2 text-bone/60"
+            >
+              <PenLine size={18} />
+              edit site
+            </a>
           </div>
         </nav>
       </div>

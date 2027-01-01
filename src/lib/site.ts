@@ -3,9 +3,9 @@ export const SITE = {
   artist: "Firat Yucedag",
   tagline: "Every line, every detail tells your unique story.",
   description:
-    "Firat Yucedag — an internationally travelling fine line and micro-realism tattoo artist. Custom, story-driven pieces drawn from scratch, with a year-round residency in İzmir and regular guest spots across Europe.",
+    "Firat Yucedag — an internationally travelling fine line and micro-realism tattoo artist. Custom, story-driven pieces drawn from scratch, based in İzmir and İstanbul all year, with regular guest spots across Europe.",
   shortDescription:
-    "International fine line & micro-realism tattoo artist. Custom, story-driven designs. Residency in İzmir, guest spots across Europe.",
+    "International fine line & micro-realism tattoo artist. Custom, story-driven designs. İzmir and İstanbul all year, guest spots across Europe.",
   url: "https://www.fiartistry.com",
   email: "hello@fiartistry.com",
   phone: "+90 (544) 663 69 23",
@@ -40,7 +40,6 @@ export const SITE = {
   styles: [
     "Fine Line",
     "Micro-Realism",
-    "Black & Grey",
     "Fine Line Portraits",
     "Small & Delicate Tattoos",
   ],
@@ -60,8 +59,8 @@ export const SITE = {
     "Paris tattoo artist",
     "Barcelona tattoo artist",
     "İzmir tattoo artist",
+    "İstanbul tattoo artist",
     "Turkey tattoo artist",
-    "black and grey tattoo",
     "delicate tattoo",
     "story tattoo",
     "Firat Yucedag",
@@ -69,11 +68,3 @@ export const SITE = {
     "fi artistry",
   ],
 } as const;
-
-export const NAV = [
-  { href: "/#me", label: ".me story", badge: null },
-  { href: "/works", label: ".works", badge: null },
-  { href: "/design", label: ".design", badge: "new" as const },
-  { href: "/guest", label: ".guest", badge: null },
-  { href: "/#shop", label: ".shop", badge: null },
-] as const;
