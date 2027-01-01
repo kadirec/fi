@@ -1,6 +1,8 @@
-import { PAGE_SEO, absoluteUrl, personJsonLd, tattooBusinessJsonLd, websiteJsonLd } from "@/lib/seo";
+import { PAGE_SEO, PAGE_SEO_TR, absoluteUrl, personJsonLd, tattooBusinessJsonLd, websiteJsonLd } from "@/lib/seo";
 import { SITE } from "@/lib/site";
 import { BODY } from "./body";
+import { AUTO_LANGUAGE, translateCard, translateMarkup, type Lang } from "./language";
+import tr from "./tr.json";
 import { DEFAULTS, readCards, type Card } from "./cards";
 
 /** The address of each section. All of them open the same page, scrolled to that section. */
@@ -38,7 +40,10 @@ function tourJsonLd(cards: Card[]) {
 }
 
 /** The same content as plain text, for browsers and crawlers that run no script. */
-function plain(cards: Card[]) {
+function plain(all: Card[], lang: Lang) {
+  const cards = lang === "tr" ? all.map(translateCard) : all;
+  const [worksTitle, citiesTitle, contactTitle] =
+    lang === "tr" ? [tr.Works, tr.Cities, tr.Contact] : ["Works", "Cities", "Contact"];
   const works = visible(cards, "works")
     .map((c) => `<li>${esc(c.s || c.t)}${c.story ? ` ${esc(c.story)}` : ""}</li>`)
     .join("");
@@ -49,11 +54,12 @@ function plain(cards: Card[]) {
   const links = visible(cards, "links")
     .map((c) => `<li><a href="${esc(c.url)}">${esc(c.t)}</a></li>`)
     .join("");
-  return `<noscript><div style="position:fixed;inset:0;z-index:99;overflow:auto;padding:24px;background:#121212;color:#fff"><h1>${esc(SITE.name)}</h1><p>${esc(visible(cards, "story")[0]?.s)}</p><h2>Works</h2><ul>${works}</ul><h2>Cities</h2><ul>${cities}</ul><h2>Contact</h2><ul>${links}</ul></div></noscript>`;
+  return `<noscript><div style="position:fixed;inset:0;z-index:99;overflow:auto;padding:24px;background:#121212;color:#fff"><h1>${esc(SITE.name)}</h1><p>${esc(visible(cards, "story")[0]?.s)}</p><h2>${worksTitle}</h2><ul>${works}</ul><h2>${citiesTitle}</h2><ul>${cities}</ul><h2>${contactTitle}</h2><ul>${links}</ul></div></noscript>`;
 }
 
-export async function renderSite(page: keyof typeof START) {
-  const seo = PAGE_SEO[page];
+export async function renderSite(page: keyof typeof START, lang: Lang = "en") {
+  const turkish = lang === "tr";
+  const seo = turkish ? PAGE_SEO_TR[page] : PAGE_SEO[page];
   let cards = DEFAULTS;
   let cache = "public, max-age=0, s-maxage=30, stale-while-revalidate=300";
   try {
@@ -66,22 +72,25 @@ export async function renderSite(page: keyof typeof START) {
   const title = esc(seo.title);
   const description = esc(seo.description);
   const url = esc(absoluteUrl(seo.path));
+  const urlEn = esc(absoluteUrl(PAGE_SEO[page].path));
+  const urlTr = esc(absoluteUrl(PAGE_SEO_TR[page].path));
   const image = esc(absoluteUrl("/opengraph-image.jpg"));
   const ld = [personJsonLd(), tattooBusinessJsonLd(), websiteJsonLd(), tourJsonLd(cards)]
     .map((d) => `<script type="application/ld+json">${json(d)}</script>`)
     .join("");
   const html = `<!DOCTYPE html>
-<html lang="en" data-start="${START[page]}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="${lang}" data-start="${START[page]}"><head><meta charset="utf-8">${turkish ? "" : `<script>${AUTO_LANGUAGE}</script>`}<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title}</title>
-<meta name="description" content="${description}"><link rel="canonical" href="${url}">
+<meta name="description" content="${description}"><link rel="canonical" href="${url}"><link rel="alternate" hreflang="en" href="${urlEn}"><link rel="alternate" hreflang="tr" href="${urlTr}"><link rel="alternate" hreflang="x-default" href="${urlEn}">
 <meta name="robots" content="index,follow,max-image-preview:large"><meta name="theme-color" content="#121212">
-<meta property="og:type" content="website"><meta property="og:site_name" content="${esc(SITE.name)}"><meta property="og:title" content="${title}"><meta property="og:description" content="${description}"><meta property="og:url" content="${url}"><meta property="og:image" content="${image}"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:locale" content="${turkish ? "tr_TR" : "en_US"}"><meta property="og:site_name" content="${esc(SITE.name)}"><meta property="og:title" content="${title}"><meta property="og:description" content="${description}"><meta property="og:url" content="${url}"><meta property="og:image" content="${image}"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/icon.png"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="preload" href="/fi/m/dm-sans.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fi/app.css">
 ${ld}</head><body>
-${BODY}
-${plain(cards)}
-<script type="application/json" id="base">${json(cards)}</script>
+${turkish ? translateMarkup(BODY) : BODY}
+${plain(cards, lang)}
+<script type="application/json" id="base">${json(cards)}</script>${turkish ? `
+<script type="application/json" id="tr">${json(tr)}</script>` : ""}
 <script src="/fi/app.js"></script>
 </body></html>`;
   return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": cache } });

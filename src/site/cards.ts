@@ -8,7 +8,7 @@ export type Card = { id: string; sec: string; t: string } & Record<string, strin
 const DEFAULTS = defaults as unknown as Card[];
 const SECTIONS = ["story", "works", "guest", "designs", "links", "sponsors"];
 const STATES = ["auto", "open", "sold", "hide"];
-const TEXT: Record<string, number> = { t: 120, s: 1000, city: 80, studio: 120, story: 6000, facts: 1000 };
+const TEXT: Record<string, number> = { t: 120, s: 1000, city: 80, studio: 120, story: 6000, facts: 1000, t_tr: 120, s_tr: 1000, story_tr: 6000, facts_tr: 1000 };
 const NUMBERS = ["n", "h", "p", "q"];
 const FLAGS = ["lt", "tint", "cover"];
 

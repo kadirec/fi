@@ -67,6 +67,7 @@ export async function POST(req: NextRequest) {
       ["First tattoo", field("first_tattoo")],
       ["Size", field("size")],
       ["News by email", field("news")],
+      ["Site language", field("language", 20)],
     ]
       .filter(([, v]) => v)
       .map(([k, v]) => `${k}: ${v}`)

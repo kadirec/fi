@@ -32,6 +32,39 @@ export const PAGE_SEO = {
   },
 } as const;
 
+export const PAGE_SEO_TR: Record<keyof typeof PAGE_SEO, { title: string; description: string; path: string }> = {
+  home: {
+    title: "Fırat Yücedağ — Fine Line ve Mikro Realizm Dövme Sanatçısı",
+    description:
+      "İzmir, İstanbul ve Avrupa’da konsept fine line ve mikro realizm dövme. Her tasarım sıfırdan ve sana özel çizilir. Hikâyeni anlat, randevu iste.",
+    path: "/tr",
+  },
+  works: {
+    title: "İşler — Fine Line ve Mikro Realizm Dövmeler",
+    description:
+      "Fırat Yücedağ’ın fine line ve mikro realizm dövmelerinden seçmeler. Hepsi sıfırdan çizildi; İzmir’de, İstanbul’da ve Avrupa’da yapıldı.",
+    path: "/tr/works",
+  },
+  design: {
+    title: "Hazır Fine Line Dövme Tasarımları",
+    description:
+      "Fırat Yücedağ’ın hazır fine line ve mikro realizm dövme tasarımları. Her tasarım yalnızca bir kez yapılır.",
+    path: "/tr/design",
+  },
+  guest: {
+    title: "Şehirler ve Tur Tarihleri — İzmir, İstanbul, Avrupa",
+    description:
+      "Yıl boyunca İzmir ve İstanbul’da, tur tarihlerinde Avrupa şehirlerinde fine line dövme. Tarihlere bak, randevu iste.",
+    path: "/tr/guest",
+  },
+  booking: {
+    title: "Randevu — Sana Özel Dövme",
+    description:
+      "Fırat Yücedağ’dan sana özel fine line ya da mikro realizm dövme için randevu iste. Fikrini anlat, şehrini seç, gerisini birlikte şekillendirelim.",
+    path: "/tr/booking",
+  },
+};
+
 export function absoluteUrl(path: string) {
   const clean = path.startsWith("/") ? path : `/${path}`;
   return `${SITE.url}${clean === "/" ? "" : clean}`;
@@ -103,7 +136,7 @@ export function websiteJsonLd() {
     name: SITE.name,
     description: SITE.shortDescription,
     publisher: { "@id": `${SITE.url}#person` },
-    inLanguage: "en",
+    inLanguage: ["en", "tr"],
   };
 }
 
