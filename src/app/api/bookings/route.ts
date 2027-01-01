@@ -38,7 +38,7 @@ export async function POST(req: NextRequest) {
   const phone = field("phone", 60);
   const city = field("city");
   const idea = field("idea", 8000);
-  if (!name || !phone || !city || !idea) return bad("name, phone, city and idea are required");
+  if (!name || !city || !idea) return bad("name, city and idea are required");
   if (!/^[^\s@<>",]+@[^\s@<>",]+\.[^\s@<>",]+$/.test(email)) return bad("a valid email is required");
   if (!(Number(field("age")) >= 18)) return bad("18 or older only");
   if (field("privacy") !== "Yes") return bad("privacy policy must be accepted");
@@ -46,7 +46,6 @@ export async function POST(req: NextRequest) {
   const photos = ["photo", "reference"].flatMap((kind) =>
     form.getAll(kind).flatMap((f) => (f instanceof File && f.size > 0 ? [{ kind, file: f }] : []))
   );
-  if (!photos.some((p) => p.kind === "photo")) return bad("a photo of the area is required");
   if (photos.length > MAX_PHOTOS) return bad("too many photos");
   if (photos.some((p) => !EXT_BY_TYPE[p.file.type])) return bad("photos must be jpg, png, webp or heic");
 
@@ -83,10 +82,10 @@ export async function POST(req: NextRequest) {
       .filter(Boolean)
       .join("\n\n");
 
-    await prisma.booking.create({ data: { name, email, phone, city, idea: text, status: "new" } });
+    await prisma.booking.create({ data: { name, email, phone: phone || null, city, idea: text, status: "new" } });
     await notifyBooking(
       `New request: ${name}, ${city}`.slice(0, 200),
-      `${name}\n${email}\n${phone}\n${city}\n\n${text}\n\nAll requests: ${SITE.url}/admin/booking`,
+      `${[name, email, phone, city].filter(Boolean).join("\n")}\n\n${text}\n\nAll requests: ${SITE.url}/admin/booking`,
       email
     );
   } catch (e) {
