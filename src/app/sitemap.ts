@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { SITE } from "@/lib/site";
+import { LANGS } from "@/site/language";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
@@ -12,8 +13,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/booking", changeFrequency: "monthly", priority: 0.7 },
   ] as const;
   return pages.flatMap(({ path, changeFrequency, priority }) => {
-    const languages = { en: `${base}${path || "/"}`, tr: `${base}/tr${path}` };
-    return [languages.en, languages.tr].map((url) => ({
+    const languages = Object.fromEntries(
+      LANGS.map((l) => [l, l === "en" ? `${base}${path || "/"}` : `${base}/${l}${path}`]),
+    );
+    return Object.values(languages).map((url) => ({
       url,
       lastModified: now,
       changeFrequency,

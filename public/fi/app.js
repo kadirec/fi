@@ -3,8 +3,8 @@
 {
 const $=i=>document.getElementById(i),all=(s,r=document)=>[...r.querySelectorAll(s)],calm=matchMedia('(prefers-reduced-motion:reduce)').matches,root=document.documentElement;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-// On /tr pages the page carries a dictionary (src/site/tr.json) from the English text to the Turkish one.
-const TR=JSON.parse($('tr')?.textContent||'null'),_=s=>TR?.[s]??s;
+// Pages in another language carry a dictionary (src/site/tr.json, de.json ...) from the English text to that language.
+const LANG=document.documentElement.lang,DICT=JSON.parse($('dict')?.textContent||'null'),_=s=>DICT?.[s]??s;
 const D='#121212',W='#e2e2e2',B='#f6f6f6',PAPER='#ebebeb';
 // ---- drawings: sample designs and moon phases ----
 const c=(x,y,r,i=0)=>`<circle class="s" pathLength="1" cx="${x}" cy="${y}" r="${r}" style="--i:${i}"/>`,l=(d,i=0)=>`<path class="s" pathLength="1" d="${d}" style="--i:${i}"/>`,o=(x,y,r,i=0)=>`<circle class="d" cx="${x}" cy="${y}" r="${r}" style="--i:${i}"/>`;
@@ -26,9 +26,11 @@ const past=c=>/^\d{4}-/.test(c.to||'')&&c.to<today(),sold=c=>c.st==='sold'||((c.
 const MON='January February March April May June July August September October November December'.split(' ');
 const when=c=>{if(!c.from)return'';const [y,m,d]=c.from.split('-').map(Number),[Y,M,E]=(c.to||c.from).split('-').map(Number);
  return c.from===(c.to||c.from)?`${d} ${_(MON[m-1])} ${y}`:m===M&&y===Y?`${d}–${E} ${_(MON[m-1])} ${y}`:`${d} ${_(MON[m-1])}${y===Y?'':' '+y} – ${E} ${_(MON[M-1])} ${Y}`};
-const by=k=>cards.filter(c=>c.sec===k).sort((a,b)=>num(a.n,0)-num(b.n,0)),// A card's own Turkish text (written in the panel) comes first, then the dictionary, then the English text.
-loc=c=>{if(!TR)return c;const o={...c};for(const k of ['t','s','story','facts'])if(c[k])o[k]=c[k+'_tr']||_(c[k]);return o},live=k=>by(k).filter(c=>c.st!=='hide').map(loc),town=c=>_(c.city||'')||c.t;
-const slide=c=>({...c,b:c.sec==='designs'?(c.img?PAPER:c.dark?D:B):D,s:when(c)||c.s,sold:sold(c),fit:c.sec==='designs'&&c.img});
+// German writes the day with a dot: 3.–8. Januar 2027.
+const dates=c=>LANG==='de'?when(c).replace(/\b(\d{1,2})(?!\d)/g,'$1.'):when(c);
+const by=k=>cards.filter(c=>c.sec===k).sort((a,b)=>num(a.n,0)-num(b.n,0)),// A card's own text in this language (Turkish is written in the panel) comes first, then the dictionary, then the English text.
+loc=c=>{if(!DICT)return c;const o={...c};for(const k of ['t','s','story','facts'])if(c[k])o[k]=c[k+'_'+LANG]||_(c[k]);return o},live=k=>by(k).filter(c=>c.st!=='hide').map(loc),town=c=>_(c.city||'')||c.t;
+const slide=c=>({...c,b:c.sec==='designs'?(c.img?PAPER:c.dark?D:B):D,s:dates(c)||c.s,sold:sold(c),fit:c.sec==='designs'&&c.img});
 const compose=()=>{
  const IC={insta:'<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/>',pin:'<path d="M8.5 3h7l-1.2 6 3.2 4.5h-11L9.7 9zM12 13.5V21"/>',wa:'<path d="M3.5 20.5l1.4-4.4a8.4 8.4 0 1 1 3.2 3.1z"/><path d="M8.3 12h.01M12 12h.01M15.7 12h.01" stroke-width="2.6" stroke-linecap="round"/>',mail:'<path d="M3 5.5h18v13H3zM3.4 6.2 12 13l8.6-6.8"/>'},icon=c=>{const x=(c.t+' '+c.url).toLowerCase(),k=/insta/.test(x)?'insta':/pin/.test(x)?'pin':/wa\.me|whats/.test(x)?'wa':/mail/.test(x)?'mail':'';return k?`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`:`<b>${esc(c.t.slice(0,1))}</b>`};
  const links=live('links').map(c=>{const u=/^(https:\/\/|mailto:)/.test(c.url||'')?c.url:'',t=u?'a':'span';return `<${t}${u?` href="${esc(u)}"`:''}>${c.img?`<img src="${esc(src(c.img))}" alt="">`:icon(c)}<small>${esc(c.t)}</small></${t}>`}).join('');
@@ -89,7 +91,7 @@ app.addEventListener('touchend',end);app.addEventListener('touchcancel',end)}$('
 const MAXPIC=5,smallPic=async(f,px,ql)=>{try{const b=await createImageBitmap(f,{imageOrientation:'from-image'}),k=Math.min(1,px/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);const o=await new Promise(z=>c.toBlob(z,'image/jpeg',ql));return o||f}catch{return f}};
 let sending=false;$('form').onsubmit=async e=>{e.preventDefault();const ok=$('ok');if(sending)return;const A=[...$('ph1').files],R=[...$('ph2').files];if(A.length>MAXPIC||R.length>MAXPIC){ok.textContent=_('Please choose up to {n} photos for each question.').replace('{n}',MAXPIC);return}
 sending=true;const btn=$('form').querySelector('.btn');btn.disabled=true;ok.textContent=_('Sending…');try{const v=i=>$(i).value.trim(),d=new FormData(),yes=i=>$(i).checked?'Yes':'No',town=$('city').value+(v('other')?' / '+v('other'):'');
-Object.entries({name:v('name'),age:v('age'),email:v('mail'),phone:v('tel'),instagram:v('insta'),city:town,from:v('d1'),to:v('d2'),first_tattoo:$('form').elements.first.value,idea:v('idea'),size:v('size'),more:v('more'),health:v('ill'),privacy:yes('priv'),health_consent:yes('hc'),news:yes('news'),website:$('website').value,language:TR?'Turkish':'English'}).forEach(([k,x])=>d.append(k,x));
+Object.entries({name:v('name'),age:v('age'),email:v('mail'),phone:v('tel'),instagram:v('insta'),city:town,from:v('d1'),to:v('d2'),first_tattoo:$('form').elements.first.value,idea:v('idea'),size:v('size'),more:v('more'),health:v('ill'),privacy:yes('priv'),health_consent:yes('hc'),news:yes('news'),website:$('website').value,language:{tr:'Turkish',de:'German',fr:'French',es:'Spanish'}[LANG]||'English'}).forEach(([k,x])=>d.append(k,x));
 // Vercel accepts about 4.5 MB per request, so large sets are made smaller step by step.
 let pics=[];for(const [px,ql] of [[1600,.8],[1280,.72],[960,.66]]){pics=[];for(const [n,L] of [['photo',A],['reference',R]])for(const f of L)pics.push([n,await smallPic(f,px,ql),f.name]);if(pics.reduce((t,p)=>t+p[1].size,0)<4e6)break}
 if(pics.reduce((t,p)=>t+p[1].size,0)>=4.1e6)throw 'big';pics.forEach(([n,b,name],i)=>d.append(n,b,b instanceof File?name:`${n}-${i+1}.jpg`));
