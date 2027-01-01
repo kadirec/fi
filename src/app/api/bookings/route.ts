@@ -93,5 +93,6 @@ export async function POST(req: NextRequest) {
     await Promise.all(urls.map(deleteImage));
     return bad("could not save the request", 500);
   }
-  return NextResponse.json({ ok: true }, { status: 201 });
+  // "saved" tells the page that this was a real request, so it is counted once as a lead.
+  return NextResponse.json({ ok: true, saved: true }, { status: 201 });
 }
